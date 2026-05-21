@@ -86,7 +86,28 @@ export class UI {
     }
 
     static setDiceValue(value) {
-        document.querySelector('.dice-value').innerText = value;
+        const face = document.querySelector('.face');
+        face.innerHTML = '';
+
+        const patterns = {
+            1: [4],
+            2: [0, 8],
+            3: [0, 4, 8],
+            4: [0, 2, 6, 8],
+            5: [0, 2, 4, 6, 8],
+            6: [0, 2, 3, 5, 6, 8]
+        };
+
+        const positions = patterns[value] || [];
+
+        for (let i = 0; i < 9; i++) {
+            const dot = document.createElement('div');
+            if (positions.includes(i)) {
+                dot.classList.add('dot');
+            }
+            console.log(dot)
+            face.appendChild(dot);
+        }
     }
 }
 

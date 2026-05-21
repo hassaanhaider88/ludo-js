@@ -4,7 +4,9 @@ import { UI } from './UI.js';
 export class Ludo {
     currentPositions = {
         P1: [],
-        P2: []
+        P2: [],
+        P3: [],
+        P4: []
     }
 
     _diceValue;
@@ -13,7 +15,6 @@ export class Ludo {
     }
     set diceValue(value) {
         this._diceValue = value;
-
         UI.setDiceValue(value);
     }
 
@@ -33,7 +34,7 @@ export class Ludo {
     set state(value) {
         this._state = value;
 
-        if(value === STATE.DICE_NOT_ROLLED) {
+        if (value === STATE.DICE_NOT_ROLLED) {
             UI.enableDice();
             UI.unhighlightPieces();
         } else {
@@ -42,21 +43,11 @@ export class Ludo {
     }
 
     constructor() {
-        console.log('Hello World! Lets play Ludo!');
-
-        // this.diceValue = 4;
-        // this.turn = 0;
-        // this.state = STATE.DICE_ROLLED;
         this.listenDiceClick();
         this.listenResetClick();
         this.listenPieceClick();
-
         this.resetGame();
-        // this.setPiecePosition('P1', 0, 0);
-        // this.setPiecePosition('P2', 0, 1);
-        // this.diceValue = 6;
-        // console.log(this.getEligiblePieces('P1'))
-        
+
     }
 
     listenDiceClick() {
@@ -67,16 +58,13 @@ export class Ludo {
         console.log('dice clicked!');
         this.diceValue = 1 + Math.floor(Math.random() * 6);
         this.state = STATE.DICE_ROLLED;
-        
         this.checkForEligiblePieces();
     }
 
     checkForEligiblePieces() {
         const player = PLAYERS[this.turn];
-        // eligible pieces of given player
         const eligiblePieces = this.getEligiblePieces(player);
-        if(eligiblePieces.length) {
-            // highlight the pieces
+        if (eligiblePieces.length) {
             UI.highlightPieces(player, eligiblePieces);
         } else {
             this.incrementTurn();
@@ -84,7 +72,7 @@ export class Ludo {
     }
 
     incrementTurn() {
-        this.turn = this.turn === 0 ? 1 : 0;
+        this.turn = (this.turn + 1) % 4;
         this.state = STATE.DICE_NOT_ROLLED;
     }
 
@@ -92,21 +80,21 @@ export class Ludo {
         return [0, 1, 2, 3].filter(piece => {
             const currentPosition = this.currentPositions[player][piece];
 
-            if(currentPosition === HOME_POSITIONS[player]) {
+            if (currentPosition === HOME_POSITIONS[player]) {
                 return false;
             }
 
-            if(
+            if (
                 BASE_POSITIONS[player].includes(currentPosition)
                 && this.diceValue !== 6
-            ){
+            ) {
                 return false;
             }
 
-            if(
+            if (
                 HOME_ENTRANCE[player].includes(currentPosition)
                 && this.diceValue > HOME_POSITIONS[player] - currentPosition
-                ) {
+            ) {
                 return false;
             }
 
@@ -139,7 +127,7 @@ export class Ludo {
     onPieceClick(event) {
         const target = event.target;
 
-        if(!target.classList.contains('player-piece') || !target.classList.contains('highlight')) {
+        if (!target.classList.contains('player-piece') || !target.classList.contains('highlight')) {
             return;
         }
         console.log('piece clicked')
@@ -152,8 +140,8 @@ export class Ludo {
     handlePieceClick(player, piece) {
         console.log(player, piece);
         const currentPosition = this.currentPositions[player][piece];
-        
-        if(BASE_POSITIONS[player].includes(currentPosition)) {
+
+        if (BASE_POSITIONS[player].includes(currentPosition)) {
             this.setPiecePosition(player, piece, START_POSITIONS[player]);
             this.state = STATE.DICE_NOT_ROLLED;
             return;
@@ -174,11 +162,11 @@ export class Ludo {
             this.incrementPiecePosition(player, piece);
             moveBy--;
 
-            if(moveBy === 0) {
+            if (moveBy === 0) {
                 clearInterval(interval);
 
                 // check if player won
-                if(this.hasPlayerWon(player)) {
+                if (this.hasPlayerWon(player)) {
                     alert(`Player: ${player} has won!`);
                     this.resetGame();
                     return;
@@ -186,7 +174,7 @@ export class Ludo {
 
                 const isKill = this.checkForKill(player, piece);
 
-                if(isKill || this.diceValue === 6) {
+                if (isKill || this.diceValue === 6) {
                     this.state = STATE.DICE_NOT_ROLLED;
                     return;
                 }
@@ -198,17 +186,19 @@ export class Ludo {
 
     checkForKill(player, piece) {
         const currentPosition = this.currentPositions[player][piece];
-        const opponent = player === 'P1' ? 'P2' : 'P1';
+        const opponents = PLAYERS.filter(p => p !== player);
 
         let kill = false;
 
-        [0, 1, 2, 3].forEach(piece => {
-            const opponentPosition = this.currentPositions[opponent][piece];
+        opponents.forEach(opponent => {
+            [0, 1, 2, 3].forEach(piece => {
+                const opponentPosition = this.currentPositions[opponent][piece];
 
-            if(currentPosition === opponentPosition && !SAFE_POSITIONS.includes(currentPosition)) {
-                this.setPiecePosition(opponent, piece, BASE_POSITIONS[opponent][piece]);
-                kill = true
-            }
+                if (currentPosition === opponentPosition && !SAFE_POSITIONS.includes(currentPosition)) {
+                    this.setPiecePosition(opponent, piece, BASE_POSITIONS[opponent][piece]);
+                    kill = true
+                }
+            });
         });
 
         return kill
@@ -221,14 +211,14 @@ export class Ludo {
     incrementPiecePosition(player, piece) {
         this.setPiecePosition(player, piece, this.getIncrementedPosition(player, piece));
     }
-    
+
     getIncrementedPosition(player, piece) {
         const currentPosition = this.currentPositions[player][piece];
 
-        if(currentPosition === TURNING_POINTS[player]) {
+        if (currentPosition === TURNING_POINTS[player]) {
             return HOME_ENTRANCE[player][0];
         }
-        else if(currentPosition === 51) {
+        else if (currentPosition === 51) {
             return 0;
         }
         return currentPosition + 1;

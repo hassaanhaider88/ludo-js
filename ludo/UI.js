@@ -4,6 +4,8 @@ const diceButtonElement = document.querySelector('#dice-btn');
 const playerPiecesElements = {
     P1: document.querySelectorAll('[player-id="P1"].player-piece'),
     P2: document.querySelectorAll('[player-id="P2"].player-piece'),
+    P3: document.querySelectorAll('[player-id="P3"].player-piece'),
+    P4: document.querySelectorAll('[player-id="P4"].player-piece'),
 }
 
 export class UI {
@@ -26,7 +28,7 @@ export class UI {
      * @param {Number} newPosition 
      */
     static setPiecePosition(player, piece, newPosition) {
-        if(!playerPiecesElements[player] || !playerPiecesElements[player][piece]) {
+        if (!playerPiecesElements[player] || !playerPiecesElements[player][piece]) {
             console.error(`Player element of given player: ${player} and piece: ${piece} not found`)
             return;
         }
@@ -39,18 +41,18 @@ export class UI {
     }
 
     static setTurn(index) {
-        if(index < 0 || index >= PLAYERS.length) {
+        if (index < 0 || index >= PLAYERS.length) {
             console.error('index out of bound!');
             return;
         }
-        
+
         const player = PLAYERS[index];
 
         // Display player ID
         document.querySelector('.active-player span').innerText = player;
 
         const activePlayerBase = document.querySelector('.player-base.highlight');
-        if(activePlayerBase) {
+        if (activePlayerBase) {
             activePlayerBase.classList.remove('highlight');
         }
         // highlight
@@ -88,12 +90,3 @@ export class UI {
     }
 }
 
-// UI.setPiecePosition('P1', 0, 0);
-// UI.setTurn(0);
-// UI.setTurn(1);
-
-// UI.disableDice();
-// UI.enableDice();
-// UI.highlightPieces('P1', [0]);
-// UI.unhighlightPieces();
-// UI.setDiceValue(5);

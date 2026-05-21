@@ -45,12 +45,9 @@ export class UI {
             console.error('index out of bound!');
             return;
         }
-
         const player = PLAYERS[index];
-
         // Display player ID
-        document.querySelector('.active-player span').innerText = player;
-
+        document.querySelector('.active-player span').innerHTML = player == "P1" ? "Blue Team" : player == "P2" ? "Green Team" : player == "P3" ? "Yellow Team" : "Red Team";
         const activePlayerBase = document.querySelector('.player-base.highlight');
         if (activePlayerBase) {
             activePlayerBase.classList.remove('highlight');
